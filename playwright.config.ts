@@ -8,8 +8,11 @@ export default defineConfig({
   workers: 3,
   retries: 0,
   reporter: [['list']],
-  use: { baseURL: 'http://localhost:4173/gigglemoji/', trace: 'off', acceptDownloads: true },
-  webServer: { command: 'npx vite preview --port 4173 --strictPort', url: 'http://localhost:4173/gigglemoji/', reuseExistingServer: false, timeout: 60_000 },
+  // LIVE_URL=https://orsag87.github.io/gigglemoji/ runs the same tests against the published site.
+  use: { baseURL: process.env.LIVE_URL ?? 'http://localhost:4173/gigglemoji/', trace: 'off', acceptDownloads: true },
+  webServer: process.env.LIVE_URL
+    ? undefined
+    : { command: 'npx vite preview --port 4173 --strictPort', url: 'http://localhost:4173/gigglemoji/', reuseExistingServer: false, timeout: 60_000 },
   projects: [
     { name: 'iphone', use: { ...devices['iPhone 13'] } },
     { name: 'ipad', use: { ...devices['iPad (gen 7)'] } },
