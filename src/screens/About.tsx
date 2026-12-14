@@ -9,7 +9,7 @@ export function About() {
       <TopBar title="About" onBack={() => go('/')} />
       <div className="about-card">
         <NoodleArt size={110} />
-        <h2>Gigglemoji</h2>
+        <h2>Uncle Honzi&apos;s Gigglemoji</h2>
         <p>Build your own emojis, beat the puzzle, unlock secret parts and send your creations to your friends.</p>
       </div>
       <div className="about-card left">

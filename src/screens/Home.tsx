@@ -30,7 +30,8 @@ export function Home() {
         </div>
       </div>
       <div className="home-title">
-        <h1 className="logo" aria-label="Gigglemoji">
+        <h1 className="logo" aria-label="Uncle Honzi's Gigglemoji">
+          <small className="logo-pre" aria-hidden="true">Uncle Honzi&apos;s</small>
           {'Gigglemoji'.split('').map((ch, i) => (
             <span key={i} aria-hidden="true" style={{ animationDelay: `${i * 70}ms` }}>{ch}</span>
           ))}

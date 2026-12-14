@@ -1,4 +1,4 @@
-# Gigglemoji
+# Uncle Honzi's Gigglemoji
 
 A kid-friendly emoji maker (with night mode and sound) that installs to the home screen and works offline.
 Make faces from layered parts, decorate them, draw on them, save them, send them as stickers,
