@@ -36,6 +36,19 @@ export async function renderToCanvas(m: EmojiModel, size = 512): Promise<HTMLCan
       ctx.drawImage(img, 0, 0, 512, 512);
       return;
     }
+    if (l.kind === 'photo') {
+      // her photo, cut to the face circle
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(l.cx, l.cy, l.r, 0, Math.PI * 2);
+      ctx.clip();
+      const k = Math.max((l.r * 2) / img.width, (l.r * 2) / img.height);
+      const w = img.width * k;
+      const h = img.height * k;
+      ctx.drawImage(img, l.cx - w / 2, l.cy - h / 2, w, h);
+      ctx.restore();
+      return;
+    }
     ctx.save();
     ctx.translate(l.t.x, l.t.y);
     ctx.rotate((l.t.rotate * Math.PI) / 180);

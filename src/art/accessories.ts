@@ -221,3 +221,83 @@ export const SVG_EXTRAS: SvgAcc[] = [
     svg: () => [[-160, -40, 26], [150, -70, 34], [170, 40, 18], [-140, 70, 16]].map(([x, y, s]) => `<path d="${sparklePath(x, y, s)}" fill="#fff" stroke="#ffd23a" stroke-width="4"/>`).join(''),
   },
 ];
+
+// ------------------------------------------------------------------ v2
+export const GLASSES2: SvgAcc[] = [
+  {
+    id: 'heartshades', label: 'Love shades', box: [340, 130], at: GA,
+    svg: (c) => arms('#14111c') + bridge('#14111c') + both((x) => `<path d="${heartPath(x, 4, 58)}" fill="${u(c, 'shade')}" stroke="#14111c" stroke-width="7" stroke-linejoin="round"/><path d="M${x - 34},-20 L${x - 14},-20 L${x - 28},6Z" fill="#ff7ab9" opacity="0.6"/>`),
+  },
+  {
+    id: 'pixel', label: 'Pixel shades', box: [360, 100], at: { x: 256, y: 258 },
+    svg: () => `<g fill="#14111c"><rect x="-150" y="-30" width="300" height="16"/><rect x="-130" y="-14" width="100" height="16"/><rect x="30" y="-14" width="100" height="16"/><rect x="-118" y="2" width="76" height="16"/><rect x="42" y="2" width="76" height="16"/><rect x="-100" y="18" width="40" height="14"/><rect x="60" y="18" width="40" height="14"/></g><g fill="#fff"><rect x="-114" y="-10" width="14" height="8"/><rect x="46" y="-10" width="14" height="8"/></g>`,
+  },
+  {
+    id: 'vr', label: 'VR', box: [380, 140], at: GA,
+    svg: (c) => `<path d="M-200,-10 L200,-10" stroke="#3a3446" stroke-width="22" stroke-linecap="round"/>${clay(c, 'vr', rrect(-150, -56, 300, 112, 36), { fill: u(c, 'white'), hl: [-90, -36, 40, 10, 0] })}<rect x="-126" y="-30" width="252" height="60" rx="24" fill="${u(c, 'shade')}"/><rect x="-110" y="-20" width="90" height="12" rx="6" fill="#00e5ff" opacity="0.7"/>`,
+  },
+  {
+    id: 'ski', label: 'Ski goggles', box: [400, 140], at: GA,
+    svg: (c) => `<path d="M-200,-4 L200,-4" stroke="#ff4fa3" stroke-width="24" stroke-linecap="round"/><path d="M-150,-40 Q0,-66 150,-40 Q164,40 60,46 Q0,30 -60,46 Q-164,40 -150,-40Z" fill="${u(c, 'rain')}" stroke="#2a1630" stroke-width="10" stroke-linejoin="round"/><path d="M-110,-30 Q-40,-44 20,-36" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity="0.7"/>`,
+  },
+  {
+    id: 'snorkel', label: 'Snorkel', box: [340, 240], at: { x: 256, y: 270 },
+    svg: (c) => `<path d="M150,60 L150,-110 Q150,-130 170,-130" fill="none" stroke="#ffd23a" stroke-width="22" stroke-linecap="round"/><path d="${rrect(-140, -50, 280, 100, 40)}" fill="${u(c, 'lens')}" opacity="0.55" stroke="#1f7fe0" stroke-width="16"/>${glare(-70, 0, 44)}${glare(70, 0, 44)}`,
+  },
+  {
+    id: 'sleepmask', label: 'Sleep mask', box: [360, 120], at: GA,
+    svg: (c) => `<path d="M-200,-6 L200,-6" stroke="${INK}" stroke-width="8"/><path d="M-150,-40 Q0,-60 150,-40 Q170,40 70,50 Q0,40 -70,50 Q-170,40 -150,-40Z" fill="${u(c, 'pink')}"/>` + both((x) => `<path d="M${x - 34},-2 Q${x},${22} ${x + 34},-2" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M${x - 20},12 L${x - 26},24 M${x},16 L${x},30 M${x + 20},12 L${x + 26},24" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>`),
+  },
+  {
+    id: 'hero', label: 'Hero mask', box: [380, 120], at: GA,
+    svg: (c) => `<path d="M-170,-10 Q-100,-60 0,-30 Q100,-60 170,-10 Q150,50 60,40 Q0,30 -60,40 Q-150,50 -170,-10Z ${E(-70, 0, 30, 24)} ${E(70, 0, 30, 24)}" fill="${u(c, 'red')}" fill-rule="evenodd"/><path d="M168,-10 L210,30 L196,-14 L230,10" fill="none" stroke="#c00a3c" stroke-width="10" stroke-linecap="round"/>`,
+  },
+  {
+    id: 'roundgold', label: 'Gold rims', box: [330, 120], at: GA,
+    svg: (c) => arms('#c28400') + bridge('#c28400', 6) + both((x) => `<path d="${E(x, 0, 46)}" fill="${u(c, 'lens')}" opacity="0.35" stroke="${u(c, 'gold')}" stroke-width="7"/>${glare(x, 0, 46)}`),
+  },
+  {
+    id: 'butterfly', label: 'Butterfly', box: [380, 150], at: GA,
+    svg: (c) => bridge('#6420cc') + both((x) => { const s = x < 0 ? -1 : 1; return `<path d="M${x - 40 * s},-6 Q${x + 10 * s},-80 ${x + 70 * s},-40 Q${x + 80 * s},0 ${x + 40 * s},10 Q${x + 70 * s},40 ${x + 30 * s},56 Q${x - 20 * s},60 ${x - 40 * s},-6Z" fill="${u(c, 'purple')}" opacity="0.8" stroke="#6420cc" stroke-width="6" stroke-linejoin="round"/>${glare(x, -6, 34)}`; }),
+  },
+  {
+    id: 'clout', label: 'Clout', box: [340, 110], at: GA,
+    svg: (c) => arms('#fff') + bridge('#fff', 12) + both((x) => `<path d="${E(x, 0, 56, 36)}" fill="${u(c, 'shade')}" stroke="#fff" stroke-width="16"/>`),
+  },
+  {
+    id: 'catshades', label: 'Kitty shades', box: [360, 150], at: GA,
+    svg: (c) => arms('#ff4fa3') + bridge('#ff4fa3') + both((x) => `<path d="M${x - 54},-30 L${x - 50},-62 L${x - 24},-40 L${x + 24},-40 L${x + 50},-62 L${x + 54},-30 Q${x + 56},40 ${x},42 Q${x - 56},40 ${x - 54},-30Z" fill="${u(c, 'shade')}" stroke="#ff4fa3" stroke-width="9" stroke-linejoin="round"/>${glare(x, 0, 38)}`),
+  },
+];
+
+/** Head top: local (0, 0) sits at (256, 96); the head circle is centred at (0, 184), radius 190. */
+const HT = { x: 256, y: 96 };
+const band = (col: string, w = 18) => `<path d="M-150,58 A196,196 0 0,1 150,58" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+const bowShape = (c: Ctx, key: string, fill: string, dots = false) =>
+  clay(c, key + 'l', `M0,0 Q-70,-60 -96,-20 Q-104,30 0,6Z`, { fill, hl: [-64, -26, 14, 6, -20] }) +
+  clay(c, key + 'r', `M0,0 Q70,-60 96,-20 Q104,30 0,6Z`, { fill, hl: [56, -26, 14, 6, 20] }) +
+  `<path d="M-10,8 L-30,60 L-8,50 Z M10,8 L30,60 L8,50Z" fill="${fill}"/>` + clay(c, key + 'k', E(0, 4, 20, 18), { fill }) +
+  (dots ? `<g fill="#fff" opacity="0.9"><circle cx="-60" cy="-14" r="7"/><circle cx="-36" cy="4" r="6"/><circle cx="60" cy="-14" r="7"/><circle cx="38" cy="4" r="6"/><circle cx="-76" cy="6" r="5"/><circle cx="78" cy="6" r="5"/></g>` : '');
+
+export const SVG_HATS2: SvgAcc[] = [
+  { id: 'bunnyband', label: 'Bunny band', box: [320, 260], at: HT, svg: (c) => [-1, 1].map((s) => clay(c, `be${s}`, E(s * 56, -70, 30, 86), { fill: u(c, 'white'), hl: [s * 50, -110, 8, 26, 0] }) + `<path d="${E(s * 56, -64, 14, 60)}" fill="#ff9ec4"/>`).join('') + band('#ff4fa3') },
+  { id: 'catband', label: 'Kitty band', box: [320, 200], at: HT, svg: (c) => [-1, 1].map((s) => clay(c, `ce${s}`, `M${s * 40},20 L${s * 70},-70 L${s * 120},30Z`, { fill: u(c, 'dark') }) + `<path d="M${s * 56},14 L${s * 72},-40 L${s * 100},20Z" fill="#ff9ec4"/>`).join('') + band(INK) },
+  { id: 'devilband', label: 'Devil horns', box: [320, 200], at: HT, svg: (c) => [-1, 1].map((s) => clay(c, `dh${s}`, `M${s * 50},30 Q${s * 70},-30 ${s * 120},-60 Q${s * 110},-10 ${s * 110},40Z`, { fill: u(c, 'horn'), hl: [s * 92, -20, 5, 14, 0] })).join('') + band('#a3001f', 14) },
+  { id: 'unicornband', label: 'Unicorn horn', box: [320, 240], at: HT, svg: (c) => clay(c, 'uh', `M0,-130 L30,10 Q0,22 -30,10Z`, { fill: u(c, 'gold'), hl: [-8, -60, 4, 22, -10] }) + `<g fill="${u(c, 'pink')}"><circle cx="-70" cy="20" r="20"/><circle cx="70" cy="20" r="20"/></g><g fill="#fff"><circle cx="-70" cy="20" r="7"/><circle cx="70" cy="20" r="7"/></g>` + band('#a45cff', 14) },
+  { id: 'antenna', label: 'Boppers', box: [320, 260], at: HT, svg: (c) => [-1, 1].map((s) => `<path d="M${s * 60},40 Q${s * 70},-40 ${s * 100},-100" fill="none" stroke="${INK}" stroke-width="6"/><path d="${heartPath(s * 104, -110, 26)}" fill="${u(c, 'red')}"/>`).join('') + band(INK, 12) },
+  { id: 'bucket', label: 'Bucket hat', box: [380, 200], at: { x: 256, y: 110 }, svg: (c) => clay(c, 'bkb', `M-180,40 Q0,0 180,40 Q170,80 0,70 Q-170,80 -180,40Z`, { fill: u(c, 'green') }) + clay(c, 'bkt', `M-110,40 Q-110,-70 0,-76 Q110,-70 110,40Z`, { fill: u(c, 'green'), hl: [-50, -40, 24, 10, -20] }) + `<path d="M-110,24 Q0,10 110,24" fill="none" stroke="#fff" stroke-width="10" opacity="0.6"/>` },
+  { id: 'pompom', label: 'Pom-pom', box: [320, 260], at: { x: 256, y: 120 }, svg: (c) => clay(c, 'pb', `M-150,60 Q-150,-110 0,-110 Q150,-110 150,60Z`, { fill: u(c, 'pink'), hl: [-60, -60, 30, 14, -20] }) + `<g stroke="#fff" stroke-width="8" opacity="0.5">${[-100, -50, 0, 50, 100].map((x) => `<path d="M${x},-90 L${x},50"/>`).join('')}</g><rect x="-164" y="30" width="328" height="44" rx="20" fill="${u(c, 'white')}"/>` + clay(c, 'pp', E(0, -120, 38), { fill: u(c, 'white'), hl: [-12, -132, 10, 6, -30] }) },
+  { id: 'sweatband', label: 'Sweatband', box: [400, 100], at: { x: 256, y: 166 }, svg: (c) => `<path d="M-186,-10 Q0,-60 186,-10 L186,26 Q0,-24 -186,26Z" fill="${u(c, 'white')}"/><path d="M-186,4 Q0,-46 186,4" fill="none" stroke="#ff4fa3" stroke-width="10"/>` },
+  { id: 'ninja', label: 'Ninja band', box: [440, 120], at: { x: 256, y: 170 }, svg: (c) => `<path d="M-190,-20 Q0,-70 190,-20 L190,18 Q0,-30 -190,18Z" fill="${u(c, 'red')}"/><path d="M180,-4 Q230,10 250,60 M180,4 Q220,30 220,80" fill="none" stroke="#c00a3c" stroke-width="16" stroke-linecap="round"/><rect x="-30" y="-46" width="60" height="30" rx="6" fill="${u(c, 'silver')}"/>` },
+  { id: 'bandana', label: 'Bandana', box: [400, 200], at: { x: 256, y: 120 }, svg: (c) => clay(c, 'bd', `M-180,60 Q-170,-90 0,-96 Q170,-90 180,60 Q0,20 -180,60Z`, { fill: u(c, 'blue'), hl: [-70, -50, 30, 12, -20] }) + `<g fill="#fff" opacity="0.8">${[[-90, -20], [-30, -50], [40, -40], [100, -10], [0, 0], [-120, 30], [130, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7"/>`).join('')}</g><path d="M170,40 L220,70 L200,90Z M170,40 L210,20 L226,48Z" fill="${u(c, 'blue')}"/>` },
+  { id: 'elfhat', label: 'Elf hat', box: [300, 300], at: { x: 256, y: 92 }, svg: (c) => clay(c, 'eh', `M-140,60 Q-60,-120 120,-150 Q60,-60 140,60Z`, { fill: u(c, 'green'), hl: [-20, -40, 16, 40, 30] }) + `<rect x="-150" y="40" width="300" height="40" rx="20" fill="${u(c, 'red')}"/>` + clay(c, 'ebell', E(130, -150, 22), { fill: u(c, 'gold'), hl: [124, -158, 6, 4, 0] }) },
+  { id: 'antlers', label: 'Antlers', box: [380, 220], at: HT, svg: () => [-1, 1].map((s) => `<path d="M${s * 70},40 Q${s * 90},-40 ${s * 150},-90 M${s * 120},-60 Q${s * 120},-100 ${s * 104},-130 M${s * 96},-14 Q${s * 150},-16 ${s * 180},-40" fill="none" stroke="#7a4a22" stroke-width="18" stroke-linecap="round"/>`).join('') + band('#c00a3c', 12) },
+  { id: 'pumpkinhat', label: 'Pumpkin hat', box: [240, 200], at: { x: 256, y: 92 }, svg: (c) => `<path d="M-6,-70 Q-10,-104 8,-120" fill="none" stroke="#21913a" stroke-width="14" stroke-linecap="round"/>` + clay(c, 'ph', E(0, -4, 110, 76), { fill: u(c, 'orange'), hl: [-50, -40, 24, 10, -20] }) + `<g fill="none" stroke="#a83a06" stroke-width="6" opacity="0.4"><path d="${E(0, -4, 40, 76)}"/><path d="${E(0, -4, 80, 76)}"/></g>` },
+  { id: 'sailor', label: 'Sailor', box: [300, 160], at: { x: 256, y: 100 }, svg: (c) => clay(c, 'sl', `M-120,40 Q-130,-60 0,-66 Q130,-60 120,40Z`, { fill: u(c, 'white'), hl: [-50, -40, 24, 10, -20] }) + `<rect x="-130" y="20" width="260" height="34" rx="14" fill="${u(c, 'blue')}"/><path d="M-130,37 L130,37" stroke="#fff" stroke-width="4"/>` },
+  { id: 'bow-pink', label: 'Big bow', box: [220, 140], at: { x: 256, y: 92 }, svg: (c) => bowShape(c, 'bp', u(c, 'hotpinkg')) },
+  { id: 'bow-polka', label: 'Polka bow', box: [220, 140], at: { x: 352, y: 116, rotate: 22, scale: 0.8 }, svg: (c) => bowShape(c, 'bk', u(c, 'red'), true) },
+  { id: 'bow-blue', label: 'Blue bow', box: [220, 140], at: { x: 166, y: 120, rotate: -20, scale: 0.8 }, svg: (c) => bowShape(c, 'bb', u(c, 'blue')) },
+  { id: 'bow-gold', label: 'Gold bow', box: [220, 140], at: { x: 256, y: 92 }, svg: (c) => bowShape(c, 'bg', u(c, 'gold'), true), bonus: true },
+  { id: 'heartcrown', label: 'Heart crown', box: [300, 160], at: { x: 256, y: 92 }, bonus: true, svg: (c) => clay(c, 'hc', `M-120,40 L-130,-40 L-70,0 L-30,-70 L0,-10 L30,-70 L70,0 L130,-40 L120,40Z`, { fill: u(c, 'gold'), hl: [-60, -10, 20, 8, 0] }) + [-60, 0, 60].map((x) => `<path d="${heartPath(x, 18, 16)}" fill="${u(c, 'red')}"/>`).join('') },
+  { id: 'flowerclip', label: 'Flower clip', box: [150, 150], at: { x: 360, y: 140 }, svg: (c) => [0, 72, 144, 216, 288].map((a) => `<circle cx="${(Math.cos((a * Math.PI) / 180) * 36).toFixed(1)}" cy="${(Math.sin((a * Math.PI) / 180) * 36).toFixed(1)}" r="30" fill="${u(c, 'pink')}"/>`).join('') + clay(c, 'fc', E(0, 0, 24), { fill: u(c, 'gold') }) },
+];

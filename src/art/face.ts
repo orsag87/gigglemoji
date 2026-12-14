@@ -6,6 +6,7 @@ export interface FeatureDef {
   label: string;
   svg: (ctx: Ctx) => string;
   bonus?: boolean;
+  sec?: string;
 }
 
 type Side = -1 | 1; // -1 = her left side of the screen, 1 = right

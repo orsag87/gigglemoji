@@ -45,3 +45,57 @@ export const mx = (x: number) => 512 - x;
 
 export const INK = '#2a1630';
 export const LIP = '#5a1f3a';
+
+/** Smooth closed path through points (Catmull-Rom turned into Bezier curves). */
+export function smoothClosed(pts: [number, number][]): string {
+  const k = pts.length;
+  const P = (i: number) => pts[(i + k) % k];
+  let d = `M${n(pts[0][0])},${n(pts[0][1])}`;
+  for (let i = 0; i < k; i++) {
+    const [p0, p1, p2, p3] = [P(i - 1), P(i), P(i + 1), P(i + 2)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+    const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += ` C${n(c1[0])},${n(c1[1])} ${n(c2[0])},${n(c2[1])} ${n(p2[0])},${n(p2[1])}`;
+  }
+  return d + 'Z';
+}
+
+/** Small fixed pseudo-random numbers so shapes look hand-made but never change. */
+export function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a * 1664525 + 1013904223) >>> 0;
+    return a / 4294967296;
+  };
+}
+
+/** A wobbly blob around (cx, cy). */
+export function blob(cx: number, cy: number, r: number, wobble = 0.25, points = 7, seed = 1, ry = r): string {
+  const rnd = seeded(seed);
+  const pts: [number, number][] = [];
+  for (let i = 0; i < points; i++) {
+    const a = (i / points) * Math.PI * 2 + rnd() * 0.3;
+    const k = 1 - wobble / 2 + rnd() * wobble;
+    pts.push([cx + Math.cos(a) * r * k, cy + Math.sin(a) * ry * k]);
+  }
+  return smoothClosed(pts);
+}
+
+/** A circle with a scalloped edge (cloud, fur, mane). amp > 0 bumps outwards. */
+export function bumpy(cx: number, cy: number, r: number, amp: number, count: number, start = -90): string {
+  let d = '';
+  for (let i = 0; i <= count; i++) {
+    const a = ((start + (i * 360) / count) * Math.PI) / 180;
+    const x = cx + Math.cos(a) * r;
+    const y = cy + Math.sin(a) * r;
+    if (i === 0) d = `M${n(x)},${n(y)}`;
+    else {
+      const m = ((start + ((i - 0.5) * 360) / count) * Math.PI) / 180;
+      d += ` Q${n(cx + Math.cos(m) * (r + amp * 2))},${n(cy + Math.sin(m) * (r + amp * 2))} ${n(x)},${n(y)}`;
+    }
+  }
+  return d + 'Z';
+}
+
+/** Point on the face circle at an angle in degrees (0 = right, -90 = top). */
+export const onFace = (deg: number, r: number = FACE.r): [number, number] => [n(FACE.cx + Math.cos((deg * Math.PI) / 180) * r), n(FACE.cy + Math.sin((deg * Math.PI) / 180) * r)];

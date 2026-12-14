@@ -6,7 +6,7 @@ const sheets = process.argv.slice(3);
 const server = await createServer({ configFile: false, root: process.cwd(), server: { port: 5199 }, logLevel: 'error' });
 await server.listen();
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1140, height: 900 } });
+const page = await browser.newPage({ viewport: { width: 1180, height: 900 } });
 page.on('console', (m) => m.type() === 'error' && console.log('CONSOLE', m.text()));
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message));
 for (const s of sheets) {

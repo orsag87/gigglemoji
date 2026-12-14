@@ -1,4 +1,4 @@
-import { ACC, getAcc, has, key, OPTIONS } from './catalog';
+import { ACC, getAcc, getBase, has, key, OPTIONS } from './catalog';
 import { ACC_SLOTS, FACE_SLOTS, type AccSlot, type EmojiModel, type Slot, type Transform } from './types';
 
 export type Rng = () => number;
@@ -23,17 +23,43 @@ export function defaultModel(): EmojiModel {
 
 export const clone = <T>(x: T): T => JSON.parse(JSON.stringify(x)) as T;
 
-/** Which option is currently chosen for a slot ('none' for an empty accessory slot). */
+/** Which option is currently chosen for a slot ('none' for an empty accessory slot or no legs). */
 export function current(m: EmojiModel, slot: Slot): string {
   if (isAccSlot(slot)) return m.acc[slot]?.id ?? 'none';
+  if (slot === 'legs') return m.legs ?? 'none';
+  if (slot === 'base' && m.photo) return `photo:${m.photo}`;
   return m[slot];
 }
 
-/** Return a new model with one option applied. 'none' removes an accessory. */
+/** A face picture with its own eyes and mouth: ours are hidden when it is picked. */
+const clearFace = (n: EmojiModel) => Object.assign(n, { eyes: 'none', brows: 'none', mouth: 'none' });
+
+/** Use one of her photos as the face. */
+export function applyPhoto(m: EmojiModel, photoId: string): EmojiModel {
+  const n = clone(m);
+  if (!n.photo) clearFace(n);
+  n.photo = photoId;
+  return n;
+}
+
+/** Return a new model with one option applied. 'none' removes an accessory or the legs. */
 export function applyOption(m: EmojiModel, slot: Slot, id: string): EmojiModel {
   const n = clone(m);
+  if (slot === 'legs') {
+    if (id === 'none') delete n.legs;
+    else if (has('legs', id)) n.legs = id;
+    return n;
+  }
   if (!isAccSlot(slot)) {
     if (!has(slot, id)) return n;
+    if (slot === 'base') {
+      const b = getBase(id);
+      const wasPhotoOrPicture = !!n.photo || getBase(n.base).ownFace;
+      delete n.photo;
+      if (b.ownFace) clearFace(n);
+      else if (wasPhotoOrPicture && n.eyes === 'none' && n.mouth === 'none') Object.assign(n, { eyes: 'dots', mouth: 'smile' });
+      if (b.suggest && has('color', b.suggest)) n.color = b.suggest;
+    }
     n[slot] = id;
     return n;
   }
@@ -83,6 +109,8 @@ export function validate(m: unknown): m is EmojiModel {
   const x = m as EmojiModel;
   if (x.v !== 1) return false;
   for (const s of FACE_SLOTS) if (typeof x[s] !== 'string' || !has(s, x[s])) return false;
+  if (x.legs !== undefined && (typeof x.legs !== 'string' || !has('legs', x.legs))) return false;
+  if (x.photo !== undefined && (typeof x.photo !== 'string' || !x.photo)) return false;
   if (!x.acc || typeof x.acc !== 'object' || !Array.isArray(x.order) || !Array.isArray(x.strokes)) return false;
   const accKeys = Object.keys(x.acc);
   if (accKeys.length !== x.order.length || new Set(x.order).size !== x.order.length) return false;
@@ -117,12 +145,16 @@ export function randomModel(rng: Rng = Math.random, unlocked: (k: string) => boo
     return list[Math.floor(rng() * list.length) % list.length].id;
   };
   let m = defaultModel();
-  m.base = rng() < 0.55 ? 'round' : pick('base');
+  m.base = rng() < 0.35 ? 'round' : pick('base');
   m.color = pick('color');
-  m.eyes = pick('eyes');
-  m.brows = rng() < 0.4 ? 'none' : pick('brows');
-  m.mouth = pick('mouth');
-  const accCount = Math.floor(rng() * 3); // 0..2
+  if (getBase(m.base).ownFace) Object.assign(m, { eyes: 'none', brows: 'none', mouth: 'none' });
+  else {
+    m.eyes = pick('eyes');
+    m.brows = rng() < 0.4 ? 'none' : pick('brows');
+    m.mouth = pick('mouth');
+  }
+  if (rng() < 0.3) m.legs = pick('legs');
+  const accCount = Math.floor(rng() * 3); // 0..2 accessories
   const slots = [...ACC_SLOTS].sort(() => rng() - 0.5).slice(0, accCount);
   for (const s of slots) {
     const list = ACC[s].filter((p) => unlocked(key(s, p.id)));
