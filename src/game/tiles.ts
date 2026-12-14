@@ -7,5 +7,5 @@ export const TILES = [
   { id: 'gem_stone', name: 'Gem' },
   { id: 'fire', name: 'Fire' },
 ] as const;
-export const tileUrl = (kind: number) => `${import.meta.env.BASE_URL}fluent/${TILES[kind].id}.png`;
+export const tileUrl = (kind: number) => `${import.meta.env.BASE_URL}fluent/w/${TILES[kind].id}.webp`;
 export const TILE_NAMES = TILES.map((t) => t.name);

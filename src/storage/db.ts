@@ -1,12 +1,15 @@
 import { createStore, del, entries, get, set, type UseStore } from 'idb-keyval';
 import { clone, defaultModel, validate } from '../model/model';
 import type { EmojiModel, SavedEmoji } from '../model/types';
+import { photoIds, rememberPhoto } from '../model/photos';
 import { emptyProgress, type Progress } from '../game/unlocks';
 
 let emojiStore: UseStore | null = null;
 let metaStore: UseStore | null = null;
+let photoStore: UseStore | null = null;
 const emojis = () => (emojiStore ??= createStore('gigglemoji-emojis', 'emojis'));
 const meta = () => (metaStore ??= createStore('gigglemoji-meta', 'meta'));
+const photos = () => (photoStore ??= createStore('gigglemoji-photos', 'photos'));
 
 export const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
 
@@ -63,6 +66,30 @@ export async function getFlag(k: string): Promise<boolean> {
 }
 export async function setFlag(k: string): Promise<void> {
   await set(`flag:${k}`, true, meta());
+}
+
+// ---- her own photos (small JPEG data URLs, never uploaded)
+export async function savePhoto(dataUrl: string): Promise<string> {
+  const id = newId();
+  await set(id, { dataUrl, created: Date.now() }, photos());
+  rememberPhoto(id, dataUrl);
+  return id;
+}
+/** Load every saved photo into memory so emojis can draw them. Returns ids, oldest first. */
+export async function loadPhotos(): Promise<string[]> {
+  const all = await entries<string, { dataUrl: string; created: number }>(photos());
+  all.filter(([, v]) => v && typeof v.dataUrl === 'string').sort((a, b) => a[1].created - b[1].created).forEach(([id, v]) => rememberPhoto(id, v.dataUrl));
+  return photoIds();
+}
+
+// ---- Recent and Favourites rows in the editor
+export interface Prefs { recent: Record<string, string[]>; favs: string[] }
+export async function getPrefs(): Promise<Prefs> {
+  const p = await get<Prefs>('prefs', meta());
+  return { recent: p?.recent ?? {}, favs: p?.favs ?? [] };
+}
+export async function setPrefs(p: Prefs): Promise<void> {
+  await set('prefs', clone(p), meta());
 }
 
 /** Ask the browser to keep our data even when space is low. */

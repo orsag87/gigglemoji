@@ -431,3 +431,8 @@ export const BASES: BaseDef[] = [
   ...S('Christmas', XMAS),
   ...img('Silly', [['pile_of_poo', 'Poop', true]]),
 ];
+
+/** Special faces she earns from Mystery Packs. */
+const BONUS_BASES = ['gem', 'glass', 'glitch', 'axolotl', 'i-mirror_ball', 'i-ringed_planet'];
+for (const b of BASES) if (BONUS_BASES.includes(b.id)) b.bonus = true;
+if (BASES.filter((b) => b.bonus).length !== BONUS_BASES.length) throw new Error('bonus base id missing');

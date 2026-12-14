@@ -53,7 +53,7 @@ test('make, save, reload, download, copy, delete and edit an emoji', async ({ pa
   await expect(page.getByTestId('stage')).toBeVisible();
 
   // one change in every category
-  for (const slot of ['base', 'color', 'eyes', 'brows', 'mouth', 'glasses', 'hat', 'effect', 'hand', 'extra']) {
+  for (const slot of ['base', 'color', 'eyes', 'brows', 'mouth', 'hair', 'legs', 'glasses', 'hat', 'effect', 'hand', 'extra']) {
     await page.getByTestId(`tab-${slot}`).click();
     await pickSomething(page, slot);
     if (slot === 'eyes') await shot(page, '02-editor-eyes', info.project.name);
@@ -147,6 +147,77 @@ test('make, save, reload, download, copy, delete and edit an emoji', async ({ pa
   await expect(page.getByTestId('mine-item')).toHaveCount(1);
   await expect(page.getByTestId('mine-item').first()).toHaveAccessibleName('My Emoji');
 
+  expect(errors).toEqual([]);
+});
+
+test('sections with Show more, Favourites and Recent rows, and her photo as the face', async ({ page }, info) => {
+  const errors = watchErrors(page);
+  await page.goto('./#/create?new=1');
+  await expect(page.getByTestId('stage')).toBeVisible();
+
+  // sections: two rows of four, then Show more
+  const ears = page.getByTestId('sec-base-ears');
+  await ears.scrollIntoViewIfNeeded();
+  await expect(ears.locator('[data-testid^="opt-base-"]')).toHaveCount(8);
+  await page.getByTestId('more-sec-base-ears').click();
+  expect(await ears.locator('[data-testid^="opt-base-"]').count()).toBeGreaterThan(8);
+  await expect(page.getByTestId('more-sec-base-ears')).toHaveText('Show less');
+  await shot(page, '23-sections', info.project.name);
+
+  // press and hold a tile to make it a favourite
+  await page.getByTestId('tab-hat').click();
+  const crown = page.getByTestId('opt-hat-crown');
+  const cb = (await crown.boundingBox())!;
+  await page.mouse.move(cb.x + cb.width / 2, cb.y + cb.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(800);
+  await page.mouse.up();
+  await expect(page.getByTestId('fav-hat-crown')).toBeVisible();
+  await expect(crown).toHaveAttribute('aria-pressed', 'false'); // holding does not pick it
+  // picking a part puts it in Recent the next time the tab opens
+  await page.getByTestId('opt-hat-top_hat').click();
+  await page.getByTestId('tab-eyes').click();
+  await page.getByTestId('tab-hat').click();
+  await expect(page.getByTestId('rec-hat-top_hat')).toBeVisible();
+  await shot(page, '24-favourites', info.project.name);
+
+  // both rows are kept on the phone
+  await page.reload();
+  await page.getByTestId('tab-hat').click();
+  await expect(page.getByTestId('fav-hat-crown')).toBeVisible();
+  await expect(page.getByTestId('rec-hat-top_hat')).toBeVisible();
+  await page.getByTestId('fav-hat-crown').click();
+  await expect(page.getByTestId('opt-hat-crown')).toHaveAttribute('aria-pressed', 'true');
+
+  // her photo becomes the face
+  await page.getByTestId('tab-base').click();
+  await page.getByTestId('photo-input').setInputFiles('tests/e2e/fixtures/test-photo.jpg');
+  await expect(page.getByTestId('photo-crop')).toBeVisible();
+  await page.getByTestId('crop-zoom').fill('150');
+  await page.waitForTimeout(600); // let the pop-in finish before checking colours
+  await shot(page, '25-photo-crop', info.project.name);
+  await axe(page);
+  await page.getByTestId('crop-save').click();
+  await expect(page.getByTestId('photo-crop')).toBeHidden();
+  await expect(page.locator('[data-testid="stage"] svg image[href^="data:image/jpeg"]')).toHaveCount(1);
+  await expect(page.locator('[data-testid^="opt-base-photo:"]')).toHaveCount(1);
+  await page.getByTestId('tab-legs').click();
+  await page.getByTestId('opt-legs-sneaker-pink').click();
+  await shot(page, '26-photo-face', info.project.name);
+  await page.getByTestId('save').click();
+  await page.getByTestId('name-input').fill('Photo Me');
+  await page.getByTestId('confirm-save').click();
+  await expect(page).toHaveURL(/#\/mine/);
+
+  // still there after a reload, and it downloads as a 512 picture
+  await page.reload();
+  await expect(page.getByTestId('mine-item')).toHaveCount(1);
+  await expect(page.locator('[data-testid="mine-item"] svg image[href^="data:image/jpeg"]')).toHaveCount(1);
+  await page.getByTestId('mine-item').first().click();
+  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByTestId('act-download').click()]);
+  expect(pngSize(readFileSync((await dl.path())!))).toEqual({ w: 512, h: 512, colorType: 6 });
+  await page.goto('./#/create?new=1');
+  await expect(page.locator('[data-testid^="opt-base-photo:"]')).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -252,7 +323,7 @@ test('works offline after the first visit', async ({ page, context, browserName 
   await expect(img).toHaveCount(1);
   // the Fluent picture really loaded from the offline cache
   const ok = await page.evaluate(async () => {
-    const urls = ['fluent/thumbs_up.png', 'fluent/fire.png', 'fluent/anim/partying_face.webp', 'sfx/win.mp3', 'sfx/tap.mp3'];
+    const urls = ['fluent/w/thumbs_up.webp', 'fluent/w/fire.webp', 'fluent/w/dog_face.webp', 'fluent/anim/partying_face.webp', 'sfx/win.mp3', 'sfx/tap.mp3'];
     const r = await Promise.all(urls.map((u) => fetch(`${location.pathname}${u}`).then((x) => x.ok)));
     return r.every(Boolean);
   });

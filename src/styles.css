@@ -220,6 +220,13 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--sky-d); out
 .tile.sel { background: #fff; box-shadow: 0 0 0 4px var(--pink), 0 6px 14px #c8136f33, 0 0 18px #ff2d9588; }
 .tile.locked .emoji-view { opacity: 0.35; filter: grayscale(0.6); }
 .tile.new { animation: pulse 1s ease-in-out 3; }
+.secs { display: flex; flex-direction: column; gap: 14px; }
+.sec { content-visibility: auto; contain-intrinsic-size: auto 340px; display: flex; flex-direction: column; gap: 8px; }
+.sec-title { font-size: 17px; font-weight: 700; color: var(--ink-soft); margin: 2px 4px 0; letter-spacing: 0.01em; }
+.more-btn { align-self: center; min-height: 44px; padding: 8px 22px; font-size: 16px; }
+.tile { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.add-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: var(--pink); font-weight: 700; font-size: 14px; color: #c8136f; }
+.fav-badge { position: absolute; top: 4px; right: 6px; color: #e8126f; font-size: 18px; line-height: 1; text-shadow: 0 1px 0 #fff; }
 .lock-badge, .none-badge, .new-badge { position: absolute; display: grid; place-items: center; }
 .lock-badge { right: 6px; bottom: 6px; width: 32px; height: 32px; border-radius: 50%; background: #6b4a73; color: #fff; }
 .none-badge { inset: auto auto 6px 6px; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #c4122e; font-size: 16px; font-weight: 700; box-shadow: 0 2px 0 #e8bfdc; }
@@ -349,3 +356,13 @@ button:focus-visible, input:focus-visible { outline: 4px solid var(--sky-d); out
 /* grid children never force their columns wider than the screen */
 .tile, .pack-item, .mine-tile, .big-btn, .level { min-width: 0; }
 .panel { overflow-x: hidden; }
+
+/* photo crop */
+.crop-box { position: relative; width: min(76vw, 320px); aspect-ratio: 1; margin: 8px auto 0; overflow: hidden; border-radius: 24px; background: #1a0d24; touch-action: none; cursor: grab; }
+.crop-box img { position: absolute; left: 0; top: 0; transform-origin: 0 0; max-width: none; user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.crop-ring { position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 999px #1a0d24a8, inset 0 0 0 4px #fff; pointer-events: none; }
+.crop-zoom { display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 12px; }
+.crop-zoom input { width: 60%; accent-color: var(--pink); min-height: 44px; }
+
+/* night mode: dark-ink tab icons (eyes, brows, legs) get a soft light outline so they stay visible */
+:root[data-theme='dark'] .tab svg { filter: drop-shadow(0 0 1.5px #fff8) drop-shadow(0 0 1px #fff); }

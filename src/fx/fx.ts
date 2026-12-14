@@ -27,4 +27,4 @@ const STILL: Record<AnimName, string> = {
   sparkling_heart: 'sparkling_heart', 'star-struck': 'glowing_star',
 };
 export const animUrl = (n: AnimName) =>
-  reduced() ? `${import.meta.env.BASE_URL}fluent/${STILL[n]}.png` : `${import.meta.env.BASE_URL}fluent/anim/${n}.webp`;
+  reduced() ? `${import.meta.env.BASE_URL}fluent/w/${STILL[n]}.webp` : `${import.meta.env.BASE_URL}fluent/anim/${n}.webp`;

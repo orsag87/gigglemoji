@@ -5,11 +5,15 @@ import { Icon, TabArt } from '../components/Icons';
 import { HeartBurst, Modal } from '../components/Ui';
 import { play } from '../fx/sound';
 import { isUnlocked } from '../game/unlocks';
-import { getAcc, key, OPTIONS } from '../model/catalog';
-import { applyOption, clone, current, defaultModel, isAccSlot, moveLayer, randomModel, removeAcc, setTransform } from '../model/model';
+import { getAcc, key } from '../model/catalog';
+import { applyOption, applyPhoto, clone, defaultModel, isAccSlot, moveLayer, randomModel, removeAcc, setTransform } from '../model/model';
+import { photoIds } from '../model/photos';
+import { bodyOf, onBody } from '../model/render';
+import { PhotoCrop } from './PhotoCrop';
+import { Tiles } from './Tiles';
 import { PACKS } from '../model/packs';
 import type { AccSlot, EmojiModel, Slot, Transform } from '../model/types';
-import { createEmoji, getDraft, getEmoji, saveEmoji, setDraft } from '../storage/db';
+import { createEmoji, getDraft, getEmoji, getPrefs, savePhoto, saveEmoji, setDraft, setPrefs, type Prefs } from '../storage/db';
 
 type Tab = Slot | 'draw';
 const TABS: { id: Tab; label: string }[] = [
@@ -18,6 +22,8 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'eyes', label: 'Eyes' },
   { id: 'brows', label: 'Brows' },
   { id: 'mouth', label: 'Mouth' },
+  { id: 'hair', label: 'Hair' },
+  { id: 'legs', label: 'Legs' },
   { id: 'glasses', label: 'Glasses' },
   { id: 'hat', label: 'Hats' },
   { id: 'effect', label: 'Hearts' },
@@ -46,6 +52,13 @@ export function Editor({ params }: { params: URLSearchParams }) {
   const [saving, setSaving] = useState(false);
   const [burstId, setBurstId] = useState<string | null>(null);
   const tipShown = useRef(false);
+  const [prefs, setPrefsState] = useState<Prefs>({ recent: {}, favs: [] });
+  /** Recent row is a snapshot from when the tab opened, so tiles never jump under her finger. */
+  const [recentSnap, setRecentSnap] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>(photoIds);
+  const [cropFile, setCropFile] = useState<File | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const highlight = params.get('hl');
 
   // ---- load the starting emoji
@@ -76,7 +89,10 @@ export function Editor({ params }: { params: URLSearchParams }) {
           }
         }
       }
+      const pr = await getPrefs().catch(() => ({ recent: {}, favs: [] }) as Prefs);
       if (!alive) return;
+      setPrefsState(pr);
+      setRecentSnap(pr.recent[(params.get('tab') as Tab) || 'base'] ?? []);
       setHist({ past: [], present: m, future: [] });
       setEditing(ed);
       setReady(true);
@@ -109,13 +125,45 @@ export function Editor({ params }: { params: URLSearchParams }) {
       toast('Locked. Beat puzzle levels to unlock it.');
       return;
     }
+    if (id.startsWith('photo:')) {
+      commit(applyPhoto(hist.present, id.slice(6)));
+      return;
+    }
     commit(applyOption(hist.present, slot, id));
+    if (id !== 'none') {
+      const list = [id, ...(prefs.recent[slot] ?? []).filter((x) => x !== id)].slice(0, 4);
+      const n = { ...prefs, recent: { ...prefs.recent, [slot]: list } };
+      setPrefsState(n);
+      void setPrefs(n);
+    }
     if (isAccSlot(slot)) {
       setSelected(id === 'none' ? null : slot);
       if (id !== 'none' && !tipShown.current) {
         tipShown.current = true;
         toast('Drag to move it. Pinch to resize.');
       }
+    }
+  };
+
+  const toggleFav = (k: string) => {
+    const on = !prefs.favs.includes(k);
+    const n = { ...prefs, favs: on ? [k, ...prefs.favs] : prefs.favs.filter((x) => x !== k) };
+    setPrefsState(n);
+    void setPrefs(n);
+    play(on ? 'pick' : 'undo');
+    toast(on ? 'Added to Favourites!' : 'Taken out of Favourites.');
+  };
+
+  const addPhoto = async (dataUrl: string) => {
+    setCropFile(null);
+    try {
+      const id = await savePhoto(dataUrl);
+      setPhotos(photoIds());
+      commit(applyPhoto(hist.present, id));
+      play('save');
+      toast('Your photo is the face now!');
+    } catch {
+      toast('Could not keep that photo. Try again.');
     }
   };
 
@@ -207,6 +255,8 @@ export function Editor({ params }: { params: URLSearchParams }) {
             className={`tab ${tab === t.id ? 'on' : ''}`}
             onClick={() => {
               setTab(t.id);
+              panelRef.current?.scrollTo({ top: 0 });
+              if (t.id !== 'draw') setRecentSnap(prefs.recent[t.id] ?? []);
               if (t.id === 'draw') setSelected(null);
               else if (isAccSlot(t.id) && hist.present.acc[t.id]) setSelected(t.id);
             }}
@@ -218,55 +268,42 @@ export function Editor({ params }: { params: URLSearchParams }) {
         ))}
       </div>
 
-      <div className="panel" role="tabpanel">
+      <div className="panel" role="tabpanel" ref={panelRef}>
         {drawing ? (
           <DrawPanel brush={brush} setBrush={setBrush} onClear={() => commit({ ...clone(hist.present), strokes: [] })} hasStrokes={hist.present.strokes.length > 0} />
         ) : (
-          <Tiles slot={tab as Slot} model={hist.present} unlocked={unlocked} onPick={pick} highlight={highlight} />
+          <Tiles
+            key={tab}
+            slot={tab as Slot}
+            model={hist.present}
+            unlocked={unlocked}
+            onPick={pick}
+            highlight={highlight}
+            recent={recentSnap}
+            favs={prefs.favs}
+            onFav={toggleFav}
+            photos={tab === 'base' ? photos : undefined}
+            onAddPhoto={tab === 'base' ? () => fileRef.current?.click() : undefined}
+          />
         )}
       </div>
 
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/*"
+        hidden
+        data-testid="photo-input"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) setCropFile(f);
+        }}
+      />
+      {cropFile && <PhotoCrop file={cropFile} onDone={(d) => void addPhoto(d)} onClose={() => setCropFile(null)} />}
       {saving && <SaveModal initial={editing?.name ?? FUN_NAMES[Math.floor(Math.random() * FUN_NAMES.length)]} model={hist.present} onSave={doSave} onClose={() => setSaving(false)} />}
       {burstId && <HeartBurst onDone={() => go(`/mine?new=${burstId}`)} />}
     </main>
-  );
-}
-
-// ------------------------------------------------------------------ tiles
-function Tiles({ slot, model, unlocked, onPick, highlight }: { slot: Slot; model: EmojiModel; unlocked: (k: string) => boolean; onPick: (s: Slot, id: string) => void; highlight: string | null }) {
-  const opts = isAccSlot(slot) ? [{ id: 'none', label: 'None' }, ...OPTIONS[slot]] : OPTIONS[slot];
-  const cur = current(model, slot);
-  const hlRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    hlRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [slot]);
-  return (
-    <div className="tiles">
-      {opts.map((o) => {
-        const k = key(slot, o.id);
-        const locked = !unlocked(k);
-        const preview = o.id === 'none' && isAccSlot(slot) ? removeAcc(model, slot) : applyOption(model, slot, o.id);
-        const isNew = highlight === k;
-        return (
-          <button
-            key={o.id}
-            ref={isNew ? hlRef : undefined}
-            className={`tile ${cur === o.id ? 'sel' : ''} ${locked ? 'locked' : ''} ${isNew ? 'new' : ''}`}
-            aria-label={`${o.label}${locked ? ', locked' : ''}`}
-            aria-pressed={cur === o.id}
-            onClick={() => onPick(slot, o.id)}
-            data-testid={`opt-${slot}-${o.id}`}
-            data-sfx={locked ? 'none' : 'pick'}
-            data-locked={locked ? 'true' : 'false'}
-          >
-            <EmojiView model={preview} />
-            {o.id === 'none' && <span className="none-badge" aria-hidden="true">✕</span>}
-            {locked && <span className="lock-badge" aria-hidden="true">{Icon.lock(20)}</span>}
-            {isNew && <span className="new-badge" aria-hidden="true">NEW</span>}
-          </button>
-        );
-      })}
-    </div>
   );
 }
 
@@ -401,6 +438,7 @@ function Stage({ model, selected, setSelected, drawing, brush, onLive, onCommit 
         setSelected(null);
       }
     } else if (G.pointers.size === 2 && G.slot && G.current) {
+      // pinch works in screen units; the stored transform is in body units
       const t = two();
       G.pinch = { ...t, t: { ...G.current.acc[G.slot]!.t } };
     }
@@ -425,15 +463,17 @@ function Stage({ model, selected, setSelected, drawing, brush, onLive, onCommit 
     if (G.pointers.size >= 2 && G.pinch) {
       const t = two();
       const P = G.pinch;
+      const bs = bodyOf(G.current).s;
       nm = setTransform(G.current, G.slot, {
         scale: (P.t.scale * t.dist) / P.dist,
         rotate: P.t.rotate + (t.angle - P.angle),
-        x: P.t.x + (t.mid.x - P.mid.x),
-        y: P.t.y + (t.mid.y - P.mid.y),
+        x: P.t.x + (t.mid.x - P.mid.x) / bs,
+        y: P.t.y + (t.mid.y - P.mid.y) / bs,
       });
     } else {
       if (!G.moved && Math.hypot(p.x - G.startPt!.x, p.y - G.startPt!.y) < 4) return;
-      nm = setTransform(G.current, G.slot, { x: G.start!.x + (p.x - G.startPt!.x), y: G.start!.y + (p.y - G.startPt!.y) });
+      const bs = bodyOf(G.current).s;
+      nm = setTransform(G.current, G.slot, { x: G.start!.x + (p.x - G.startPt!.x) / bs, y: G.start!.y + (p.y - G.startPt!.y) / bs });
     }
     G.moved = true;
     G.current = nm;
@@ -481,7 +521,7 @@ function Stage({ model, selected, setSelected, drawing, brush, onLive, onCommit 
             const placed = model.acc[slot]!;
             const part = getAcc(slot, placed.id);
             if (!part) return null;
-            const t = placed.t;
+            const t = onBody(bodyOf(model), placed.t);
             return (
               <div
                 key={slot}

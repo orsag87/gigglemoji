@@ -19,14 +19,24 @@ export const isUnlocked = (p: Progress, k: string) => !BONUS.has(k) || p.unlocke
 export const packsWaiting = (p: Progress) => Math.max(0, p.packsEarned - p.packsOpened);
 export const highestUnlockedLevel = (p: Progress) => Math.min(20, (p.beaten.length ? Math.max(...p.beaten) : 0) + 1);
 
-/** Winning a level for the first time earns one Mystery Pack. */
+/** Parts in one Mystery Pack. */
+export const PACK_SIZE = 3;
+/** Parts still locked that no waiting pack will give. */
+export const lockedNotPromised = (p: Progress) => BONUS_KEYS.filter((k) => !p.unlocked.includes(k)).length - packsWaiting(p) * PACK_SIZE;
+
+/** Every win earns a Mystery Pack while parts are still locked (first wins and replays alike). */
 export function recordWin(p: Progress, level: number): { progress: Progress; earned: boolean } {
-  if (p.beaten.includes(level)) return { progress: p, earned: false };
-  return { progress: { ...p, beaten: [...p.beaten, level].sort((a, b) => a - b), packsEarned: p.packsEarned + 1 }, earned: true };
+  const first = !p.beaten.includes(level);
+  const earned = lockedNotPromised(p) > 0;
+  if (!first && !earned) return { progress: p, earned: false };
+  return {
+    progress: { ...p, beaten: first ? [...p.beaten, level].sort((a, b) => a - b) : p.beaten, packsEarned: p.packsEarned + (earned ? 1 : 0) },
+    earned,
+  };
 }
 
-/** How many parts the next pack holds: 2 for the first ten packs, then 1 (30 parts over 20 levels). */
-export const packSize = (opened: number) => (opened < 10 ? 2 : 1);
+/** How many parts the next pack holds. */
+export const packSize = (_opened: number) => PACK_SIZE;
 
 /** Open one waiting pack. Returns the newly unlocked part keys (empty if she already has everything). */
 export function openPack(p: Progress, rng: Rng = Math.random): { progress: Progress; items: string[] } {

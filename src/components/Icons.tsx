@@ -37,12 +37,13 @@ export const Icon = {
   lock: (s?: number) => <S size={s}><rect x="7" y="14" width="18" height="13" rx="4" fill="currentColor" stroke="none" /><path d="M11 14v-3a5 5 0 0110 0v3" /></S>,
   shuffle: (s?: number) => <S size={s}><path d="M5 9h5c6 0 6 14 12 14h5M23 19l4 4-4 4" /><path d="M5 23h5c2 0 3-1 4-3M18 12c1-2 2-3 4-3h5M23 5l4 4-4 4" /></S>,
   info: (s?: number) => <S size={s}><circle cx="16" cy="16" r="12" /><path d="M16 15v7" /><circle cx="16" cy="10" r="1.4" fill="currentColor" /></S>,
+  camera: (s?: number) => <S size={s}><path d="M4 11a3 3 0 013-3h3l2-3h8l2 3h3a3 3 0 013 3v12a3 3 0 01-3 3H7a3 3 0 01-3-3z" /><circle cx="16" cy="17" r="5" /></S>,
   star: (s?: number) => <S size={s}><path d="M16 4l3.6 7.6 8.4 1-6.2 5.8 1.6 8.3L16 22.6 8.6 26.7l1.6-8.3L4 12.6l8.4-1z" fill="currentColor" /></S>,
 };
 
 /** Little picture icons for the editor tabs. */
 export function TabArt({ tab }: { tab: string }) {
-  const fl = (n: string) => <img src={`${import.meta.env.BASE_URL}fluent/${n}.png`} alt="" width={30} height={30} />;
+  const fl = (n: string) => <img src={`${import.meta.env.BASE_URL}fluent/w/${n}.webp`} alt="" width={30} height={30} />;
   switch (tab) {
     case 'base':
       return (
@@ -74,6 +75,20 @@ export function TabArt({ tab }: { tab: string }) {
       return (
         <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
           <path d="M5 11h22q-1 13-11 13T5 11z" fill="#6b1530" /><path d="M7 11h18v4H7z" fill="#fff" /><ellipse cx="16" cy="22" rx="6" ry="3" fill="#ff6f93" />
+        </svg>
+      );
+    case 'hair':
+      return (
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M5 20C3 9 9 4 16 4s13 5 11 16c-2-5-5-8-9-8-3 2-7 3-13 8z" fill="#8a4a24" /><path d="M9 9q4-3 9-2" stroke="#c98a55" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+          <path d="M5 20q-1 6 2 9M27 20q1 6-2 9" stroke="#8a4a24" strokeWidth="4" fill="none" strokeLinecap="round" />
+        </svg>
+      );
+    case 'legs':
+      return (
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M11 3v18M21 3v18" stroke="#2e1836" strokeWidth="3" strokeLinecap="round" />
+          <path d="M3 27q0-6 8-6h2v8H4q-1 0-1-2zM29 27q0-6-8-6h-2v8h9q1 0 1-2z" fill="#ff4fa3" /><path d="M3 28h10M19 28h10" stroke="#fff" strokeWidth="2" />
         </svg>
       );
     case 'glasses':

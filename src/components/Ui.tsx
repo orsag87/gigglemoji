@@ -34,7 +34,7 @@ export function HeartBurst({ onDone, kind = 'save' }: { onDone?: () => void; kin
     return () => clearTimeout(t);
   }, [onDone, kind]);
   const hearts = Array.from({ length: 14 }, (_, i) => i);
-  const heart = `${import.meta.env.BASE_URL}fluent/`;
+  const heart = `${import.meta.env.BASE_URL}fluent/w/`;
   const pics = ['red_heart', 'pink_heart', 'sparkling_heart', 'sparkles', 'fire', 'glowing_star', 'hundred_points'];
   return (
     <div className="burst" data-testid="heart-burst" aria-hidden="true">
@@ -46,7 +46,7 @@ export function HeartBurst({ onDone, kind = 'save' }: { onDone?: () => void; kin
           <img
             key={i}
             className="burst-heart"
-            src={`${heart}${pics[i % pics.length]}.png`}
+            src={`${heart}${pics[i % pics.length]}.webp`}
             alt=""
             style={{ '--dx': `${Math.cos(a) * d}px`, '--dy': `${Math.sin(a) * d}px`, animationDelay: `${(i % 4) * 40}ms` } as React.CSSProperties}
           />

@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { emptyProgress, type Progress } from './game/unlocks';
-import { askPersist, getProgress, setProgress as saveProgress } from './storage/db';
+import { askPersist, getProgress, loadPhotos, setProgress as saveProgress } from './storage/db';
 import { Toast } from './components/Ui';
 import { Home } from './screens/Home';
 import { Editor } from './screens/Editor';
@@ -67,7 +67,7 @@ export default function App() {
     const on = () => setRoute(parseHash());
     window.addEventListener('hashchange', on);
     askPersist();
-    getProgress().then((p) => {
+    Promise.all([getProgress(), loadPhotos().catch(() => [])]).then(([p]) => {
       setP(p);
       setLoaded(true);
     });

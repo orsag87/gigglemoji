@@ -9,7 +9,7 @@ export default defineConfig(({ command, isPreview }) => ({
     VitePWA({
       registerType: 'autoUpdate',
       injectRegister: 'auto',
-      includeAssets: ['fluent/*.png', 'fluent/anim/*.webp', 'sfx/*.mp3', 'icons/*.png'],
+      includeAssets: ['fluent/w/*.webp', 'fluent/anim/*.webp', 'sfx/*.mp3', 'icons/*.png'],
       manifest: {
         name: 'Gigglemoji',
         short_name: 'Gigglemoji',

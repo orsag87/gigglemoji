@@ -33,10 +33,10 @@ function LevelMap() {
   return (
     <main className="puzzle screen">
       <TopBar title="Puzzle" onBack={() => go('/')} />
-      <Noodle tips={['Match 3 or more. Chain combos for huge cascades.', 'Swipe a tile to swap it.', 'Every first win drops a Mystery Pack.']} size={96} />
+      <Noodle tips={['Match 3 or more. Chain combos for huge cascades.', 'Swipe a tile to swap it.', 'Every win drops a Mystery Pack until you have all the prizes.']} size={96} />
       {waiting > 0 && (
         <button className="pill sun big mystery-btn" onClick={() => setOpening(true)} data-testid="open-mystery" data-sfx="open">
-          <img src={`${import.meta.env.BASE_URL}fluent/wrapped_gift.png`} alt="" width={40} height={40} /> Open Mystery Pack ({waiting})
+          <img src={`${import.meta.env.BASE_URL}fluent/w/wrapped_gift.webp`} alt="" width={40} height={40} /> Open Mystery Pack ({waiting})
         </button>
       )}
       <div className="level-grid">
@@ -180,7 +180,7 @@ function Game({ n }: { n: number }) {
                 {g.type === 'lines' ? (
                   <span className="goal-lines" aria-hidden="true"><img src={tileUrl(0)} alt="" /><img src={tileUrl(0)} alt="" /><img src={tileUrl(0)} alt="" /></span>
                 ) : g.kind === -1 ? (
-                  <img src={`${import.meta.env.BASE_URL}fluent/sparkles.png`} alt="" />
+                  <img src={`${import.meta.env.BASE_URL}fluent/w/sparkles.webp`} alt="" />
                 ) : (
                   <img src={tileUrl(g.kind)} alt="" />
                 )}
@@ -227,7 +227,7 @@ function Game({ n }: { n: number }) {
               <p className="modal-text">You earned a Mystery Pack.</p>
               <div className="modal-btns">
                 <button className="pill sun" onClick={() => setOpening(true)} data-testid="win-open" data-autofocus>
-                  <img src={`${import.meta.env.BASE_URL}fluent/wrapped_gift.png`} alt="" width={32} height={32} /> Open it!
+                  <img src={`${import.meta.env.BASE_URL}fluent/w/wrapped_gift.webp`} alt="" width={32} height={32} /> Open it!
                 </button>
               </div>
             </>
@@ -300,7 +300,7 @@ export function MysteryPack({ onClose }: { onClose: () => void }) {
       {stage !== 'open' ? (
         <div className="mystery">
           <button className={`mystery-box ${stage}`} onClick={open} aria-label="Tap to open the Mystery Pack" data-testid="mystery-box" data-sfx="none" data-autofocus>
-            <img src={`${import.meta.env.BASE_URL}fluent/wrapped_gift.png`} alt="" />
+            <img src={`${import.meta.env.BASE_URL}fluent/w/wrapped_gift.webp`} alt="" />
           </button>
           <p className="modal-text">{stage === 'closed' ? 'Tap the box to open it' : 'Ooooh…'}</p>
         </div>
