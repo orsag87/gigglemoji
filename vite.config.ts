@@ -11,7 +11,7 @@ export default defineConfig(({ command, isPreview }) => ({
       injectRegister: 'auto',
       includeAssets: ['fluent/*.png', 'fluent/anim/*.webp', 'sfx/*.mp3', 'icons/*.png'],
       manifest: {
-        name: "Uncle Honzi's Gigglemoji",
+        name: 'Gigglemoji',
         short_name: 'Gigglemoji',
         description: 'Make your own emojis and stickers.',
         display: 'standalone',
